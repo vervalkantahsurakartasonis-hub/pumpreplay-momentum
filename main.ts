@@ -14,12 +14,12 @@ import type { Batch, Mark, OrderInput } from './vendor/makefun-bot.ts';
 const LAMPORTS = 1_000_000_000;
 const CLIP_SOL = 0.08; // per entry; capital is 10 SOL, max 5 open
 const MAX_OPEN = 5;
-const MIN_RESERVE_SOL = 15; // skip dust curves: fills and exits get ugly
+const MIN_RESERVE_SOL = 25; // skip dust curves: fills and exits get ugly
 const LOOKBACK_SLOTS = 450; // ~3 minutes of tape for the trend read
-const MIN_TREND = 0.15; // price must be up at least 6% over the lookback
+const MIN_TREND = 0.25; // price must be up at least 6% over the lookback
 const MAX_TREND = 0.5; // already vertical: chasing usually ends badly
-const MIN_NET_FLOW_SOL = 2; // net buys over the lookback, in SOL
-const MIN_BUYERS = 5; // distinct buyers in the window
+const MIN_NET_FLOW_SOL = 4; // net buys over the lookback, in SOL
+const MIN_BUYERS = 8; // distinct buyers in the window
 const TAKE_PROFIT = 0.6;
 const STOP_LOSS = -0.15;
 const MAX_HOLD_SLOTS = 6000; // ~16 minutes, then rotate out regardless
