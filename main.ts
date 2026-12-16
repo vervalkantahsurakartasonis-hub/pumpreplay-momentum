@@ -14,12 +14,12 @@ import type { Batch, Mark, OrderInput } from './vendor/makefun-bot.ts';
 const LAMPORTS = 1_000_000_000;
 const CLIP_SOL = 0.3; // per entry; capital is 10 SOL, max 5 open
 const MAX_OPEN = 5;
-const MIN_RESERVE_SOL = 8; // skip dust curves: fills and exits get ugly
-const LOOKBACK_SLOTS = 450; // ~3 minutes of tape for the trend read
-const MIN_TREND = 0.06; // price must be up at least 6% over the lookback
+const MIN_RESERVE_SOL = 2; // skip dust curves: fills and exits get ugly
+const LOOKBACK_SLOTS = 300; // ~3 minutes of tape for the trend read
+const MIN_TREND = 0.03; // price must be up at least 6% over the lookback
 const MAX_TREND = 0.85; // already vertical: chasing usually ends badly
-const MIN_NET_FLOW_SOL = 0.6; // net buys over the lookback, in SOL
-const MIN_BUYERS = 3; // distinct buyers in the window
+const MIN_NET_FLOW_SOL = 0.2; // net buys over the lookback, in SOL
+const MIN_BUYERS = 2; // distinct buyers in the window
 const TAKE_PROFIT = 0.22;
 const STOP_LOSS = -0.13;
 const MAX_HOLD_SLOTS = 2400; // ~16 minutes, then rotate out regardless
@@ -88,7 +88,7 @@ function trendOf(tape: Tape, slot: number): number | null {
     if (sample.slot <= slot - LOOKBACK_SLOTS + 120) base = sample;
     else break;
   }
-  if (!base || base.price <= 0 || base.slot > slot - 180) return null;
+  if (!base || base.price <= 0 || base.slot > slot - 100) return null;
   return now.price / base.price - 1;
 }
 
