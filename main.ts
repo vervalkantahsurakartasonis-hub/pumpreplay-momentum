@@ -14,12 +14,12 @@ import type { Batch, Mark, OrderInput } from './vendor/makefun-bot.ts';
 const LAMPORTS = 1_000_000_000;
 const CLIP_SOL = 0.08; // per entry; capital is 10 SOL, max 5 open
 const MAX_OPEN = 5;
-const MIN_RESERVE_SOL = 3; // skip dust curves: fills and exits get ugly
+const MIN_RESERVE_SOL = 1; // skip dust curves: fills and exits get ugly
 const LOOKBACK_SLOTS = 300; // ~3 minutes of tape for the trend read
-const MIN_TREND = 0.03; // price must be up at least 6% over the lookback
+const MIN_TREND = 0.01; // price must be up at least 6% over the lookback
 const MAX_TREND = 0.85; // already vertical: chasing usually ends badly
-const MIN_NET_FLOW_SOL = 0.2; // net buys over the lookback, in SOL
-const MIN_BUYERS = 2; // distinct buyers in the window
+const MIN_NET_FLOW_SOL = 0.05; // net buys over the lookback, in SOL
+const MIN_BUYERS = 1; // distinct buyers in the window
 const TAKE_PROFIT = 0.22;
 const STOP_LOSS = -0.13;
 const MAX_HOLD_SLOTS = 2400; // ~16 minutes, then rotate out regardless
@@ -191,7 +191,7 @@ function entries(batch: Batch, slotsFree: number): OrderInput[] {
     if (held.has(mint) || pendingBuy.has(mint) || pendingSell.has(mint)) continue;
     if ((cooldownUntil.get(mint) ?? 0) > batch.slot) continue;
     if (tape.reserveSol < MIN_RESERVE_SOL) continue;
-    if (batch.slot - tape.lastSlot > 90) continue; // tape went quiet
+    if (batch.slot - tape.lastSlot > 300) continue; // tape went quiet
     const trend = trendOf(tape, batch.slot);
     if (trend === null || trend < MIN_TREND || trend > MAX_TREND) continue;
     const flow = flowOf(tape, batch.slot);
@@ -208,7 +208,7 @@ function entries(batch: Batch, slotsFree: number): OrderInput[] {
     // Stay under 100 bps of real reserve with headroom for the latency gap.
     const capSol = tape.reserveSol * 0.008;
     const clip = Math.min(CLIP_SOL, capSol);
-    if (clip < 0.02) continue;
+    if (clip < 0.011) continue;
     pendingBuy.add(pick.mint);
     orders.push({
       side: 'buy',
