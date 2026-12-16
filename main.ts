@@ -114,7 +114,16 @@ function ingest(batch: Batch): void {
       user: event.user,
       buy: event.is_buy,
     });
+    // Marks only cover held/pending mints, so the tape price and reserve
+    // for candidates come from each trade's post-trade reserves.
+    const vQuote = Number(BigInt(event.virtual_quote_reserves));
+    const vToken = Number(BigInt(event.virtual_token_reserves));
+    if (vToken > 0 && vQuote > 0) {
+      tape.samples.push({ slot: event.slot, price: vQuote / vToken });
+    }
+    tape.reserveSol = Number(BigInt(event.real_quote_reserves)) / LAMPORTS;
     tape.lastSlot = event.slot;
+    prune(tape, batch.slot);
   }
   for (const mark of batch.marks) {
     const tape = tapeFor(mark.mint);
