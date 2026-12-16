@@ -12,9 +12,9 @@ import { runBot } from './vendor/makefun-bot.ts';
 import type { Batch, Mark, OrderInput } from './vendor/makefun-bot.ts';
 
 const LAMPORTS = 1_000_000_000;
-const CLIP_SOL = 0.3; // per entry; capital is 10 SOL, max 5 open
+const CLIP_SOL = 0.08; // per entry; capital is 10 SOL, max 5 open
 const MAX_OPEN = 5;
-const MIN_RESERVE_SOL = 2; // skip dust curves: fills and exits get ugly
+const MIN_RESERVE_SOL = 3; // skip dust curves: fills and exits get ugly
 const LOOKBACK_SLOTS = 300; // ~3 minutes of tape for the trend read
 const MIN_TREND = 0.03; // price must be up at least 6% over the lookback
 const MAX_TREND = 0.85; // already vertical: chasing usually ends badly
@@ -208,7 +208,7 @@ function entries(batch: Batch, slotsFree: number): OrderInput[] {
     // Stay under 100 bps of real reserve with headroom for the latency gap.
     const capSol = tape.reserveSol * 0.008;
     const clip = Math.min(CLIP_SOL, capSol);
-    if (clip < 0.05) continue;
+    if (clip < 0.02) continue;
     pendingBuy.add(pick.mint);
     orders.push({
       side: 'buy',
