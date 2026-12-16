@@ -222,7 +222,7 @@ function entries(batch: Batch, slotsFree: number): OrderInput[] {
 }
 
 await runBot({
-  onBatch: (batch: Batch) => {
+  onBatch: (_state, batch: Batch) => {
     ingest(batch);
     const sellOrders = exits(batch);
     const openAfter = batch.account.positions.length - sellOrders.length + pendingBuy.size;
