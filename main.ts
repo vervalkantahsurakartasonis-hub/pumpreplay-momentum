@@ -20,9 +20,9 @@ const MIN_TREND = -0.5; // price must be up at least 6% over the lookback
 const MAX_TREND = -0.15; // already vertical: chasing usually ends badly
 const MIN_NET_FLOW_SOL = 1; // net buys over the lookback, in SOL
 const MIN_BUYERS = 4; // distinct buyers in the window
-const TAKE_PROFIT = 0.35;
+const TAKE_PROFIT = 0.5;
 const STOP_LOSS = -0.1;
-const MAX_HOLD_SLOTS = 3000; // ~16 minutes, then rotate out regardless
+const MAX_HOLD_SLOTS = 6000; // ~16 minutes, then rotate out regardless
 const COOLDOWN_SLOTS = 900; // no re-entry into a mint we just left
 const SLIPPAGE_BPS = 600;
 
